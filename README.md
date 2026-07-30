@@ -1,49 +1,144 @@
-# xlsx-mit — Excel (.xlsx) · opencode
+<div align="center">
 
-> [!IMPORTANT]
-> Skill para **[opencode](https://opencode.ai)** en Windows. El `SKILL.md` está
-> **en inglés** a propósito (los modelos lo siguen mejor); este README explica la
-> skill en inglés y en español.
-> *Skill for opencode on Windows. The `SKILL.md` instructions are intentionally in
-> English; this README describes it in both English and Spanish.*
+# 📈 xlsx-mit
 
-## 🇬🇧 English
+### Excel superpowers for Claude Code — powered by openpyxl
 
-**What it does.** Creates, edits and analyzes spreadsheets with **openpyxl**:
-sheets from scratch, formatting, number formats, and **real Excel formulas** (never
-hardcoded values, so the sheet stays dynamic), plus financial-model conventions.
-Optional recalculation and error scan via LibreOffice. When the workbook has text,
-a **proofread** step checks the text cells before delivering. UTF-8 pipeline
-(`python -X utf8`, text/CSV via the file tool).
+*Open, build, and fix spreadsheets without ever hand-typing a number that a formula should own.*
 
-**How to use.**
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Platform](https://img.shields.io/badge/platform-Claude%20Code-8A63D2)
+![Status](https://img.shields.io/badge/status-active-success)
+
+[What is it?](#-what-is-this) ·
+[Installation](#-installation) ·
+[How it activates](#-how-it-activates) ·
+[Features](#-key-features) ·
+[Structure](#-repository-structure) ·
+[Author](#-author) ·
+[License](#-license)
+
+</div>
+
+---
+
+## 📖 What is this?
+
+`xlsx-mit` is a [Claude Code](https://claude.com/claude-code) **Skill** that teaches the agent how
+to work with spreadsheets the right way. Instead of improvising ad-hoc scripts every time a `.xlsx`,
+`.xlsm`, or `.csv` file shows up in a conversation, Claude follows a battle-tested workflow built on
+[**openpyxl**](https://openpyxl.readthedocs.io/), the standard Python library for Excel files.
+
+The skill covers the full lifecycle: reading and analyzing an existing workbook, creating one from
+scratch, editing it safely, formatting it to look professional, recalculating formulas, and
+proofreading every text cell before handing the file back. It also encodes hard-won lessons about
+running Python on Windows — UTF-8 flags, console-safe text handling, and where the skill actually
+lives depending on whether you're running opencode or Claude Code.
+
+It's designed to activate automatically whenever a spreadsheet is the primary input or output of a
+task — no need to ask for it by name.
+
+## ✨ Key features
+
+| Capability | Description |
+|---|---|
+| 📂 **Open & analyze** | Reads `.xlsx` files with `extract_text.py`, dumping every sheet as TSV — either raw formulas or cached values. |
+| 🏗️ **Create from scratch** | Builds new workbooks with openpyxl: sheets, headers, styled cells, column widths, number formats. |
+| ✏️ **Edit existing files** | Inserts/deletes rows and columns, adds sheets, updates cells on existing workbooks without losing formulas. |
+| 🧮 **Real formulas, not hardcoded values** | Always writes `=SUM(B2:B9)` instead of pasting a computed number, so the sheet stays dynamic and auditable. |
+| 💰 **Financial-model conventions** | Blue = inputs, black = formulas, green = cross-sheet links; currency/percentage number formats; assumptions isolated in their own cells. |
+| 🎨 **Formatting** | Fonts, fills, alignment, column widths, and number formats via openpyxl's styling API. |
+| 🔁 **Recalculate & catch errors** | `recalc.py` uses LibreOffice (when available) to recompute formulas and flag `#REF!`, `#DIV/0!`, and similar errors. |
+| 🔤 **Convert tabular data** | Works across `.xlsx`, `.xlsm`, and `.csv` for cleaning and reshaping messy tabular data. |
+| ✅ **Mandatory proofread step** | `spellcheck.py` scans every text cell (ignoring numbers and formulas) and flags likely mistakes before the file is delivered. |
+| 🪟 **Windows-first, UTF-8 safe** | Every script runs with `python -X utf8`, and text/CSV content is written through the file tool — never through a console pipe — to avoid cp1252 corruption. |
+
+## 🚀 Installation
+
+### Global install (recommended)
+
 ```bash
-SKILL_DIR="$HOME/.config/opencode/skills/xlsx-mit"
-# write a build script (build_workbook.py) with the file tool, then:
-python -X utf8 build_workbook.py
-python -X utf8 "$SKILL_DIR/scripts/extract_text.py" output.xlsx --values
-python -X utf8 "$SKILL_DIR/scripts/spellcheck.py"   output.xlsx   # proofread text cells
+# Windows
+cd C:\Users\<your-user>\.claude\skills
+git clone https://github.com/darce07/xlsx-mit-claude-skill.git xlsx-mit
+
+# macOS / Linux
+cd ~/.claude/skills
+git clone https://github.com/darce07/xlsx-mit-claude-skill.git xlsx-mit
 ```
 
-## 🇪🇸 Español
+### Per-project install
 
-**Qué hace.** Crea, edita y analiza hojas de cálculo con **openpyxl**: hojas desde
-cero, formato, formatos de número y **fórmulas reales de Excel** (nunca valores
-fijos, para que la hoja quede dinámica), más convenciones de modelos financieros.
-Recalculo y detección de errores opcionales vía LibreOffice. Cuando el libro tiene
-texto, un paso de **revisión** revisa las celdas de texto antes de entregar.
-Pipeline UTF-8 (`python -X utf8`, el texto/CSV por la herramienta de archivos).
+```bash
+cd /path/to/your/project
+mkdir -p .claude/skills
+cd .claude/skills
+git clone https://github.com/darce07/xlsx-mit-claude-skill.git xlsx-mit
+```
 
-**Cómo se usa.** Escribe el script de construcción con la herramienta de archivos,
-córrelo con `python -X utf8`, y revisa con `extract_text.py`/`spellcheck.py` antes
-de entregar.
+Restart Claude Code and the skill will appear automatically — no extra configuration needed.
 
-### Scripts (`python -X utf8`)
-| Script | Purpose / Propósito |
-|--------|---------------------|
-| `extract_text.py` | each sheet as TSV (formulas/values) / cada hoja como TSV |
-| `spellcheck.py` | flag mistakes in text cells / marcar faltas en celdas de texto |
-| `recalc.py` | recalc formulas + scan errors (LibreOffice) / recalcular y revisar errores |
+> The skill also works under [opencode](https://opencode.ai), where it resolves its own directory
+> at runtime instead of hardcoding a path (`.config/opencode/skills/xlsx-mit` or
+> `.claude/skills/xlsx-mit`, whichever exists).
 
-**Requires / Requiere:** `openpyxl` (instalado). Recalc: LibreOffice (opcional). Análisis: `pandas` (opcional).
-**License / Licencia:** MIT (ver `LICENSE`).
+## 🎯 How it activates
+
+Claude triggers `xlsx-mit` whenever a spreadsheet is the primary input or output of the task —
+you don't need to mention the skill by name. Typical triggers:
+
+- "Open this `.xlsx` and tell me what's in it"
+- "Add a column that computes the year-over-year change"
+- "Fix the formatting on this spreadsheet"
+- "Build a budget tracker from scratch"
+- "Clean up this messy `.csv` and convert it to a proper table"
+- Any message that references a spreadsheet file, even casually
+
+It does **not** activate when the main deliverable is a Word document, PDF, or PowerPoint file —
+those are handled by their own dedicated skills.
+
+## 🏗️ Repository structure
+
+```
+xlsx-mit/
+├── SKILL.md              # Core instructions Claude follows (English, by design)
+├── LICENSE                # MIT
+├── README.md               # You are here
+└── scripts/
+    ├── extract_text.py     # Dumps each sheet as TSV (formulas or cached values)
+    ├── spellcheck.py        # Flags likely mistakes in text cells (proofread step)
+    └── recalc.py             # Recalculates formulas and scans for errors (needs LibreOffice)
+```
+
+All bundled scripts are MIT-licensed and must be run with `python -X utf8` for reliable text
+handling on Windows.
+
+### Dependencies
+
+| Library | Status | Used for |
+|---|---|---|
+| **openpyxl** | ✅ required | Reading, writing, editing, formulas, formatting |
+| **pandas** | ⚠️ optional | Extra analysis (`pip install pandas`) |
+| **LibreOffice (`soffice`)** | ⚠️ optional | Formula recalculation via `recalc.py` |
+
+## 👤 Author
+
+**darce07**
+- GitHub: [@darce07](https://github.com/darce07)
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).
+
+This is an independent skill: its own guide and scripts built on top of the **openpyxl** library
+(MIT) and the open **OOXML (ECMA-376 / ISO/IEC 29500)** standard. It is not derived from any
+proprietary third-party skill.
+
+---
+
+<div align="center">
+
+*Every cell a formula can hold, held by a formula.*
+
+</div>
